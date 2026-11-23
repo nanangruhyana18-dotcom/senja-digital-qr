@@ -1,0 +1,99 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SENJA DIGITAL - Scan QR</title>
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f3f7f4;
+      margin: 0;
+      padding: 25px;
+      color: #164b35;
+      text-align: center;
+    }
+    .container {
+      max-width: 520px;
+      margin: 25px auto;
+      background: white;
+      padding: 25px;
+      border-radius: 16px;
+      box-shadow: 0 3px 15px #0001;
+    }
+    h2 { color: #176b45; }
+    #reader {
+      width: 100%;
+      margin: 20px auto;
+    }
+    button {
+      background: #23794f;
+      color: white;
+      border: 0;
+      padding: 14px 22px;
+      border-radius: 9px;
+      font-size: 16px;
+      margin: 6px;
+      cursor: pointer;
+    }
+    #hasil {
+      padding: 15px;
+      background: #edf7ef;
+      border-radius: 8px;
+      overflow-wrap: anywhere;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>📷 SENJA DIGITAL</h2>
+    <h3>Pemindai QR Code Peserta</h3>
+    <p>Arahkan kamera ke QR Code peserta sekolah lansia.</p>
+
+    <div id="reader"></div>
+
+    <div id="hasil">
+      Hasil pemindaian akan tampil di sini.
+    </div>
+
+    <button onclick="mulaiScan()">BUKA KAMERA</button>
+    <button onclick="berhentiScan()">TUTUP KAMERA</button>
+  </div>
+
+  <script>
+    let scanner = null;
+
+    function hasilScan(teks) {
+      document.getElementById("hasil").innerHTML =
+        "<b>QR berhasil dibaca!</b><br>" + teks;
+      berhentiScan();
+    }
+
+    async function mulaiScan() {
+      try {
+        if (!scanner) {
+          scanner = new Html5Qrcode("reader");
+        }
+
+        await scanner.start(
+          { facingMode: "environment" },
+          { fps: 10, qrbox: { width: 250, height: 250 } },
+          hasilScan
+        );
+      } catch (err) {
+        document.getElementById("hasil").textContent =
+          "Kamera belum dapat dibuka: " + err;
+      }
+    }
+
+    async function berhentiScan() {
+      if (scanner && scanner.isScanning) {
+        await scanner.stop();
+      }
+    }
+  </script>
+</body>
+</html>
