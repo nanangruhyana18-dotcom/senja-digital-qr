@@ -66,10 +66,21 @@
   <script>
     let scanner = null;
 
-    function hasilScan(teks) {
-      document.getElementById("hasil").innerHTML =
-        "<b>QR berhasil dibaca!</b><br>" + teks;
-      berhentiScan();
+    
+function hasilScan(teks) {
+  document.getElementById("hasil").innerHTML =
+    "<b>QR berhasil dibaca!</b><br>" + teks;
+
+  berhentiScan();
+
+  if (window.opener) {
+    window.opener.postMessage({
+      type: "SENJA_QR_SCAN",
+      qr: teks
+    }, "*");
+  }
+}
+
     }
 
     async function mulaiScan() {
