@@ -123,6 +123,7 @@ async function mulaiScan() {
     }
 
     const cameras = await Html5Qrcode.getCameras();
+    console.log("DAFTAR KAMERA:", cameras);
 
     if (!cameras || cameras.length === 0) {
       hasil.innerText = "Tidak ditemukan kamera pada perangkat.";
