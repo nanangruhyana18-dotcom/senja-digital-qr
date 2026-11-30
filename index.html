@@ -82,22 +82,27 @@ function hasilScan(teks) {
 
 
 
-    async function mulaiScan() {
-      try {
-        if (!scanner) {
-          scanner = new Html5Qrcode("reader");
-        }
-
-        await scanner.start(
-          { facingMode: "environment" },
-          { fps: 10, qrbox: { width: 250, height: 250 } },
-          hasilScan
-        );
-      } catch (err) {
-        document.getElementById("hasil").textContent =
-          "Kamera belum dapat dibuka: " + err;
-      }
+   async function mulaiScan() {
+  try {
+    if (!scanner) {
+      scanner = new Html5Qrcode("reader");
     }
+
+    await scanner.start(
+      { facingMode: "user" },
+      {
+        fps: 10,
+        qrbox: { width: 250, height: 250 }
+      },
+      hasilScan,
+      function(error) {}
+    );
+
+  } catch (err) {
+    document.getElementById("hasil").textContent =
+      "Kamera gagal dibuka: " + err;
+  }
+}
 
     async function berhentiScan() {
       if (scanner && scanner.isScanning) {
