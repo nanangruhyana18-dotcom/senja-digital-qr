@@ -2,90 +2,132 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SENJA DIGITAL - Scan QR</title>
-  <script src="https://unpkg.com/html5-qrcode"></script>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #f3f7f4;
-      margin: 0;
-      padding: 25px;
-      color: #164b35;
-      text-align: center;
-    }
-    .container {
-      max-width: 520px;
-      margin: 25px auto;
-      background: white;
-      padding: 25px;
-      border-radius: 16px;
-      box-shadow: 0 3px 15px #0001;
-    }
-    h2 { color: #176b45; }
-    #reader {
-      width: 100%;
-      margin: 20px auto;
-    }
-    button {
-      background: #23794f;
-      color: white;
-      border: 0;
-      padding: 14px 22px;
-      border-radius: 9px;
-      font-size: 16px;
-      margin: 6px;
-      cursor: pointer;
-    }
-    #hasil {
-      padding: 15px;
-      background: #edf7ef;
-      border-radius: 8px;
-      overflow-wrap: anywhere;
-      margin-top: 15px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SENJA DIGITAL - Pemindai QR</title>
+
+<script src="https://unpkg.com/html5-qrcode"></script>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+  background: #f1f5f2;
+  color: #174d35;
+}
+
+.container {
+  max-width: 700px;
+  margin: 40px auto;
+  padding: 30px;
+  background: white;
+  border-radius: 22px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.08);
+  text-align: center;
+}
+
+h1 {
+  color: #237a50;
+}
+
+h2 {
+  font-size: 22px;
+}
+
+#reader {
+  width: 100%;
+  max-width: 400px;
+  margin: 20px auto;
+}
+
+#hasil {
+  padding: 15px;
+  margin: 20px 0;
+  background: #eaf6ee;
+  border-radius: 12px;
+  word-break: break-word;
+}
+
+button {
+  padding: 15px 25px;
+  margin: 8px;
+  border: none;
+  border-radius: 10px;
+  background: #237a50;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #185c3b;
+}
+
+button:disabled {
+  background: gray;
+}
+
+</style>
 </head>
+
 <body>
-  <div class="container">
-    <h2>📷 SENJA DIGITAL</h2>
-    <h3>Pemindai QR Code Peserta</h3>
-    <p>Arahkan kamera ke QR Code peserta sekolah lansia.</p>
 
-    <div id="reader"></div>
+<div class="container">
 
-    <div id="hasil">
-      Hasil pemindaian akan tampil di sini.
-    </div>
+<h1>📷 SENJA DIGITAL</h1>
 
-    <button onclick="mulaiScan()">BUKA KAMERA</button>
-    <button onclick="berhentiScan()">TUTUP KAMERA</button>
-  </div>
+<h2>Pemindai QR Code Peserta</h2>
 
-  <script>
-    let scanner = null;
+<p>
+Arahkan kamera ke QR Code peserta sekolah lansia.
+</p>
 
-    
-function hasilScan(teks) {
-  document.getElementById("hasil").innerHTML =
-    "<b>QR berhasil dibaca!</b><br>" + teks;
+<div id="hasil">
+Hasil pemindaian akan tampil di sini.
+</div>
 
-  berhentiScan();
+<div id="reader"></div>
 
-  if (window.opener) {
-    window.opener.postMessage({
-      type: "SENJA_QR_SCAN",
-      qr: teks
-    }, "*");
-  }
+<button id="btnBuka" onclick="mulaiScan()">
+BUKA KAMERA
+</button>
 
+<button onclick="berhentiScan()">
+TUTUP KAMERA
+</button>
 
+</div>
 
-   async function mulaiScan() {
+<script>
+
+let scanner = null;
+let sedangMemindai = false;
+
+async function mulaiScan() {
+
+  const hasil = document.getElementById("hasil");
+
   try {
+
+    hasil.innerText = "Mengaktifkan kamera...";
+
+    if (!window.Html5Qrcode) {
+      hasil.innerText = "Library pemindai QR tidak berhasil dimuat.";
+      return;
+    }
+
     if (!scanner) {
       scanner = new Html5Qrcode("reader");
+    }
+
+    if (sedangMemindai) {
+      return;
     }
 
     await scanner.start(
@@ -95,20 +137,70 @@ function hasilScan(teks) {
         qrbox: { width: 250, height: 250 }
       },
       hasilScan,
-      function(error) {}
+      function() {}
     );
 
+    sedangMemindai = true;
+    hasil.innerText = "Kamera aktif. Silakan pindai QR peserta.";
+
   } catch (err) {
-    document.getElementById("hasil").textContent =
-      "Kamera gagal dibuka: " + err;
+
+    sedangMemindai = false;
+
+    hasil.innerText =
+      "Gagal membuka kamera: " + err;
+
   }
 }
 
-    async function berhentiScan() {
-      if (scanner && scanner.isScanning) {
-        await scanner.stop();
-      }
+async function hasilScan(teks) {
+
+  if (!teks) return;
+
+  const hasil = document.getElementById("hasil");
+
+  hasil.innerText =
+    "QR berhasil dibaca: " + teks;
+
+  await berhentiScan();
+
+  if (window.opener) {
+
+    window.opener.postMessage(
+      {
+        type: "SENJA_QR_SCAN",
+        qr: teks
+      },
+      "*"
+    );
+
+    hasil.innerText =
+      "QR berhasil dibaca dan dikirim ke aplikasi SENJA DIGITAL.";
+  }
+
+}
+
+async function berhentiScan() {
+
+  try {
+
+    if (scanner && sedangMemindai) {
+
+      await scanner.stop();
+
+      sedangMemindai = false;
+
     }
-  </script>
+
+  } catch (err) {
+
+    console.log(err);
+
+  }
+
+}
+
+</script>
+
 </body>
 </html>
