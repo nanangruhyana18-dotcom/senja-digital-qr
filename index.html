@@ -110,15 +110,11 @@ let scanner = null;
 let sedangMemindai = false;
 
 async function mulaiScan() {
-
   const hasil = document.getElementById("hasil");
 
   try {
-
-    hasil.innerText = "Mengaktifkan kamera...";
-
     if (!window.Html5Qrcode) {
-      hasil.innerText = "Library pemindai QR tidak berhasil dimuat.";
+      hasil.innerText = "Library pemindai QR belum tersedia.";
       return;
     }
 
@@ -126,33 +122,33 @@ async function mulaiScan() {
       scanner = new Html5Qrcode("reader");
     }
 
-    if (sedangMemindai) {
+    const cameras = await Html5Qrcode.getCameras();
+
+    if (!cameras || cameras.length === 0) {
+      hasil.innerText = "Tidak ditemukan kamera pada perangkat.";
       return;
     }
 
+    const cameraId = cameras[cameras.length - 1].id;
+
     await scanner.start(
-      { facingMode: "environment" },
+      cameraId,
       {
         fps: 10,
         qrbox: { width: 250, height: 250 }
       },
       hasilScan,
-      function() {}
+      function () {}
     );
 
     sedangMemindai = true;
     hasil.innerText = "Kamera aktif. Silakan pindai QR peserta.";
 
   } catch (err) {
-
     sedangMemindai = false;
-
-    hasil.innerText =
-      "Gagal membuka kamera: " + err;
-
+    hasil.innerText = "Gagal membuka kamera: " + err;
   }
 }
-
 async function hasilScan(teks) {
 
   if (!teks) return;
