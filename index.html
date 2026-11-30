@@ -109,6 +109,7 @@ TUTUP KAMERA
 let scanner = null;
 let sedangMemindai = false;
 
+
 async function mulaiScan() {
   const hasil = document.getElementById("hasil");
 
@@ -122,18 +123,12 @@ async function mulaiScan() {
       scanner = new Html5Qrcode("reader");
     }
 
-    const cameras = await Html5Qrcode.getCameras();
-    console.log("DAFTAR KAMERA:", cameras);
+    if (sedangMemindai) return;
 
-    if (!cameras || cameras.length === 0) {
-      hasil.innerText = "Tidak ditemukan kamera pada perangkat.";
-      return;
-    }
-
-    const cameraId = cameras[0].id;
+    hasil.innerText = "Mengaktifkan kamera FaceTime...";
 
     await scanner.start(
-      cameraId,
+      { facingMode: "user" },
       {
         fps: 10,
         qrbox: { width: 250, height: 250 }
@@ -150,6 +145,7 @@ async function mulaiScan() {
     hasil.innerText = "Gagal membuka kamera: " + err;
   }
 }
+
 async function hasilScan(teks) {
   if (!teks) return;
 
