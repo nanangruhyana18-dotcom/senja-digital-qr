@@ -150,30 +150,13 @@ async function mulaiScan() {
   }
 }
 async function hasilScan(teks) {
-
   if (!teks) return;
 
   const hasil = document.getElementById("hasil");
-
-  hasil.innerText =
-    "QR berhasil dibaca: " + teks;
+  hasil.innerText = "QR berhasil dibaca: " + teks;
 
   await berhentiScan();
-
-  if (window.opener) {
-
-    window.opener.postMessage(
-      {
-        type: "SENJA_QR_SCAN",
-        qr: teks
-      },
-      "*"
-    );
-
-    hasil.innerText =
-      "QR berhasil dibaca dan dikirim ke aplikasi SENJA DIGITAL.";
-  }
-
+}
 }
 
 async function berhentiScan() {
