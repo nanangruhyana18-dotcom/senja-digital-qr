@@ -109,6 +109,12 @@ TUTUP KAMERA
 let scanner = null;
 let sedangMemindai = false;
 
+  window.addEventListener("message", function(event) {
+  if (!event.data || event.data.type !== "SENJA_ABSEN_RESULT") return;
+
+  const hasil = document.getElementById("hasil");
+  hasil.innerText = event.data.message;
+});
 
 async function mulaiScan() {
   const hasil = document.getElementById("hasil");
